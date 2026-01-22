@@ -1,0 +1,329 @@
+:root {
+  color-scheme: dark;
+  --bg: #0b1117;
+  --bg-alt: #101824;
+  --panel: rgba(17, 26, 35, 0.92);
+  --panel-border: rgba(86, 100, 118, 0.25);
+  --text: #f5f7fb;
+  --muted: #9fb0c6;
+  --accent: #ffb547;
+  --accent-2: #4dd9b7;
+  --accent-3: #6d7cff;
+  --danger: #ff6b6b;
+  --shadow: 0 24px 70px rgba(7, 10, 14, 0.45);
+  --radius: 20px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Bahnschrift", "Segoe UI", sans-serif;
+  background: radial-gradient(1200px 700px at 10% -10%, rgba(109, 124, 255, 0.35), transparent),
+    radial-gradient(900px 600px at 90% 10%, rgba(77, 217, 183, 0.22), transparent),
+    linear-gradient(160deg, #0a0f15 0%, #0f1722 48%, #101824 100%);
+  color: var(--text);
+  min-height: 100vh;
+  overflow: auto;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='240' height='240' viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='rgba(255,255,255,0.05)' stroke-width='1'%3E%3Cpath d='M0 60h240M0 120h240M0 180h240'/%3E%3Cpath d='M60 0v240M120 0v240M180 0v240'/%3E%3C/g%3E%3C/svg%3E") repeat;
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 32px 36px 28px;
+  gap: 28px;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.kicker {
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+h1 {
+  font-size: 36px;
+  margin-top: 8px;
+}
+
+.subtitle {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.status-pill {
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(255, 181, 71, 0.2), rgba(77, 217, 183, 0.2));
+  border: 1px solid rgba(255, 181, 71, 0.5);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr);
+  gap: 24px;
+  height: auto;
+}
+
+.left-column {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 24px;
+  min-height: 0;
+}
+
+.panel {
+  background: var(--panel);
+  border-radius: var(--radius);
+  border: 1px solid var(--panel-border);
+  box-shadow: var(--shadow);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.panel h2 {
+  font-size: 20px;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.group {
+  background: rgba(12, 18, 26, 0.85);
+  border-radius: 16px;
+  padding: 16px;
+  border: 1px solid rgba(91, 106, 126, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.group h3 {
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--accent-2);
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+label input,
+label select {
+  background: rgba(15, 22, 30, 0.9);
+  color: var(--text);
+  border: 1px solid rgba(111, 123, 138, 0.35);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 14px;
+  transition: border 0.2s ease, box-shadow 0.2s ease;
+}
+
+label input:focus,
+label select:focus {
+  outline: none;
+  border-color: rgba(255, 181, 71, 0.65);
+  box-shadow: 0 0 0 2px rgba(255, 181, 71, 0.2);
+}
+
+label.check {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.switch input {
+  accent-color: var(--accent);
+}
+
+.cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.primary {
+  background: linear-gradient(135deg, var(--accent), #ff8f3f);
+  color: #1b0f00;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 20px rgba(255, 143, 63, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.primary.stop {
+  background: linear-gradient(135deg, #ff6b6b, #ff3d3d);
+  color: #220707;
+  box-shadow: 0 12px 24px rgba(255, 61, 61, 0.35);
+}
+
+.primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 30px rgba(255, 143, 63, 0.4);
+}
+
+.ghost {
+  background: transparent;
+  border: 1px solid rgba(120, 133, 150, 0.4);
+  color: var(--text);
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.results {
+  flex: 1;
+  min-height: 0;
+}
+
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.result-card {
+  background: rgba(10, 15, 22, 0.85);
+  border-radius: 14px;
+  padding: 14px;
+  border: 1px solid rgba(79, 92, 110, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.result-card h3 {
+  font-size: 15px;
+  color: var(--accent);
+}
+
+.result-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.result-row span:last-child {
+  color: var(--text);
+  text-align: right;
+}
+
+.empty {
+  color: var(--muted);
+  font-size: 14px;
+  padding: 20px 0;
+}
+
+.log-panel {
+  min-height: 0;
+}
+
+#logOutput {
+  flex: 1;
+  background: #0a0f14;
+  border-radius: 16px;
+  border: 1px solid rgba(80, 96, 116, 0.4);
+  padding: 16px;
+  font-family: "Cascadia Code", "Consolas", monospace;
+  font-size: 12px;
+  color: #d8e0f0;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 1100px) {
+  body {
+    overflow: auto;
+  }
+
+  .app {
+    height: auto;
+  }
+
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .log-panel {
+    min-height: 320px;
+  }
+}

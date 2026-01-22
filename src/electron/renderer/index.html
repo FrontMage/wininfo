@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WinInfo Bench</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="backdrop"></div>
+    <div class="app">
+      <header class="app-header">
+        <div>
+          <p class="kicker">CrowdComputed</p>
+          <h1>WinInfo Bench</h1>
+          <p class="subtitle">CPU, GPU, disk read, and HF download diagnostics in one run.</p>
+        </div>
+        <div class="status-pill" id="status">Idle</div>
+      </header>
+
+      <main class="layout">
+        <div class="left-column">
+          <section class="panel control-panel">
+            <div class="panel-header">
+              <h2>Run Controls</h2>
+              <div class="panel-actions">
+                <label class="switch">
+                  <input type="checkbox" id="autoScroll" checked />
+                  <span>Auto-scroll log</span>
+                </label>
+                <button class="ghost" id="clearLog" type="button">Clear log</button>
+              </div>
+            </div>
+
+            <form id="controlForm">
+              <div class="grid">
+                <div class="group">
+                  <h3>Disk Read</h3>
+                  <label>
+                    Drive letter
+                    <input id="drive" type="text" maxlength="1" value="C" />
+                  </label>
+                  <label>
+                    Test size (GB)
+                    <input id="diskSize" type="number" min="1" step="1" value="10" />
+                  </label>
+                  <label>
+                    Duration (sec)
+                    <input id="diskDuration" type="number" min="5" step="5" value="30" />
+                  </label>
+                  <label>
+                    Block size
+                    <input id="diskBlock" type="text" value="1M" />
+                  </label>
+                  <label class="check">
+                    <input id="diskRandom" type="checkbox" />
+                    Random read
+                  </label>
+                  <label class="check">
+                    <input id="diskEnabled" type="checkbox" checked />
+                    Enable disk test
+                  </label>
+                </div>
+
+                <div class="group">
+                  <h3>Download Speed (HF)</h3>
+                  <label>
+                    Endpoint
+                    <input id="hfEndpoint" type="text" value="https://hf-mirror.com" />
+                  </label>
+                  <label>
+                    Repo
+                    <input id="hfRepo" type="text" value="crowd-computed/models-z-image-qwen-combined-prod2" />
+                  </label>
+                  <label>
+                    Duration (sec)
+                    <input id="hfDuration" type="number" min="30" step="30" value="120" />
+                  </label>
+                  <label>
+                    Concurrency
+                    <input id="hfConcurrency" type="number" min="1" step="1" value="16" />
+                  </label>
+                </div>
+
+                <div class="group">
+                  <h3>Cinebench R15</h3>
+                  <label>
+                    Timeout (min)
+                    <input id="cinebenchTimeout" type="number" min="5" step="5" value="30" />
+                  </label>
+                  <label class="check">
+                    <input id="cinebenchMulti" type="checkbox" checked />
+                    Run multi-core
+                  </label>
+                  <label class="check">
+                    <input id="cinebenchSingle" type="checkbox" checked />
+                    Run single-core
+                  </label>
+                </div>
+              </div>
+
+              <div class="cta">
+                <button id="startBtn" class="primary" type="button">Start Run</button>
+                <p class="hint">CPU, memory, and GPU info are always collected.</p>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel results-panel">
+            <div class="panel-header">
+              <h2>Results Summary</h2>
+              <span class="muted" id="runDuration">No runs yet</span>
+            </div>
+            <div id="results" class="results">
+              <div class="empty">Run a test to populate this panel.</div>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel log-panel">
+          <div class="panel-header">
+            <h2>Live Log</h2>
+            <span class="muted" id="logCount">0 lines</span>
+          </div>
+          <pre id="logOutput"></pre>
+        </section>
+      </main>
+    </div>
+
+    <script src="renderer.js" defer></script>
+  </body>
+</html>
