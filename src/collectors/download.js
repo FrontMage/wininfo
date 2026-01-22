@@ -16,21 +16,19 @@ function createLogger(options = {}) {
   if (!enabled) {
     return null;
   }
-  const sink = typeof options.logSink === 'function' ? options.logSink : console.log;
+  const sink = typeof options.logSink === 'function' ? options.logSink : null;
   return (...args) => {
-    const filtered = args.filter((item) => {
-      if (item === null || item === undefined) {
-        return false;
-      }
-      if (typeof item === 'string') {
-        return item.trim().length > 0;
-      }
-      return true;
-    });
+    const filtered = args
+      .map((item) => (item === undefined || item === null ? '' : String(item).trim()))
+      .filter((item) => item.length > 0);
     if (filtered.length === 0) {
       return;
     }
-    sink('[hf]', ...filtered);
+    if (sink) {
+      sink(`[hf] ${filtered.join(' ')}`);
+      return;
+    }
+    console.log('[hf]', ...filtered);
   };
 }
 
@@ -162,20 +160,41 @@ function ensureSafeDownloadDir(targetDir) {
   return resolved;
 }
 
-function resolveHfCliPath(options = {}) {
-  if (options.hfCliPath) {
-    return path.resolve(String(options.hfCliPath));
+function resolveHfCliCommand(options = {}) {
+  const overridePath = options.hfCliPath ? path.resolve(String(options.hfCliPath)) : null;
+  const envPath = process.env.HF_CLI_PATH ? path.resolve(process.env.HF_CLI_PATH) : null;
+  const bundledHf = process.platform === 'win32'
+    ? resolveResourcePath('bin', 'cc-hf-env', 'Scripts', 'hf.exe')
+    : null;
+  const bundledPython = process.platform === 'win32'
+    ? resolveResourcePath('bin', 'cc-hf-env', 'Scripts', 'python.exe')
+    : null;
+
+  if (options.hfCliMode === 'python' && bundledPython && fs.existsSync(bundledPython)) {
+    return {
+      command: bundledPython,
+      argsPrefix: ['-m', 'huggingface_hub.cli.hf'],
+      source: 'bundled-python',
+    };
   }
-  if (process.env.HF_CLI_PATH) {
-    return path.resolve(process.env.HF_CLI_PATH);
+
+  const candidate = overridePath || envPath || bundledHf;
+  if (candidate && fs.existsSync(candidate)) {
+    return {
+      command: candidate,
+      argsPrefix: [],
+      source: overridePath ? 'override' : envPath ? 'env' : 'bundled-hf',
+    };
   }
-  if (process.platform !== 'win32') {
-    return null;
+
+  if (bundledPython && fs.existsSync(bundledPython)) {
+    return {
+      command: bundledPython,
+      argsPrefix: ['-m', 'huggingface_hub.cli.hf'],
+      source: 'bundled-python-fallback',
+    };
   }
-  const bundled = resolveResourcePath('bin', 'cc-hf-env', 'Scripts', 'hf.exe');
-  if (fs.existsSync(bundled)) {
-    return bundled;
-  }
+
   return null;
 }
 
@@ -200,6 +219,44 @@ function terminateProcessTree(pid) {
   });
 }
 
+function createCliLogger(options, log) {
+  const logSink = typeof options.logSink === 'function' ? options.logSink : null;
+  const logFilePath = options.logFile || process.env.HF_LOG_FILE;
+  let fileStream = null;
+  if (logFilePath) {
+    fileStream = fs.createWriteStream(logFilePath, { flags: 'a' });
+  }
+  const consoleEnabled = options.logCli !== false;
+  const consoleSink = logSink || (consoleEnabled ? console.log : null);
+  const emit = (label, value) => {
+    const parts = [label, value]
+      .map((item) => (item === undefined || item === null ? '' : String(item).trim()))
+      .filter((item) => item.length > 0);
+    if (parts.length === 0) {
+      return;
+    }
+    if (log) {
+      log(...parts);
+    } else if (consoleSink) {
+      consoleSink(`[hf] ${parts.join(' ')}`);
+    }
+    if (fileStream) {
+      fileStream.write(`[hf] ${parts.join(' ')}${os.EOL}`);
+    }
+  };
+
+  return {
+    emit,
+    close: () => {
+      if (fileStream) {
+        fileStream.end();
+      }
+    },
+    logFilePath: logFilePath || null,
+    needsPipe: Boolean(log || consoleSink || fileStream),
+  };
+}
+
 async function measureHfDownloadSpeedWithCli(options, log) {
   const repo = options.repo || DEFAULT_HF_REPO;
   const repoType = options.repoType || DEFAULT_HF_REPO_TYPE;
@@ -210,13 +267,15 @@ async function measureHfDownloadSpeedWithCli(options, log) {
     ? String(options.downloadDir)
     : path.join(os.tmpdir(), `cc-hf-${Date.now()}`);
   const safeDownloadDir = ensureSafeDownloadDir(downloadDir);
-  const cliPath = resolveHfCliPath(options);
+  const cliCommand = resolveHfCliCommand(options);
   const signal = options.signal;
 
-  if (!cliPath) {
+  if (!cliCommand) {
     throw new Error('HF CLI not found.');
   }
+  const cliLogger = createCliLogger(options, log);
   if (signal && signal.aborted) {
+    cliLogger.close();
     return {
       ok: false,
       aborted: true,
@@ -237,7 +296,16 @@ async function measureHfDownloadSpeedWithCli(options, log) {
     };
   }
 
-  await fs.promises.mkdir(safeDownloadDir, { recursive: true });
+  cliLogger.emit('hf-cwd', process.cwd());
+  cliLogger.emit('hf-download-dir', safeDownloadDir);
+  cliLogger.emit('hf-cleanup', options.cleanup !== false ? 'true' : 'false');
+  try {
+    await fs.promises.mkdir(safeDownloadDir, { recursive: true });
+  } catch (err) {
+    cliLogger.emit('hf-mkdir-error', err && err.message ? err.message : String(err));
+    cliLogger.close();
+    throw err;
+  }
 
   const args = [
     'download',
@@ -261,29 +329,39 @@ async function measureHfDownloadSpeedWithCli(options, log) {
     env.HF_HUB_ENABLE_HF_TRANSFER = '1';
   }
 
-  if (log) {
-    log('hf-cli', cliPath);
-    log('hf-cli-args', args.join(' '));
+  const commandArgs = [...cliCommand.argsPrefix, ...args];
+  cliLogger.emit('hf-cli', cliCommand.command);
+  cliLogger.emit('hf-cli-source', cliCommand.source);
+  cliLogger.emit('hf-cli-args', commandArgs.join(' '));
+  if (cliLogger.logFilePath) {
+    cliLogger.emit('hf-log-file', cliLogger.logFilePath);
+  }
+  if (env.HF_ENDPOINT) {
+    cliLogger.emit('hf-endpoint', env.HF_ENDPOINT);
+  }
+  if (env.HF_HUB_ENABLE_HF_TRANSFER) {
+    cliLogger.emit('hf-transfer', env.HF_HUB_ENABLE_HF_TRANSFER);
   }
 
   const startNs = process.hrtime.bigint();
   let timedOut = false;
-  const child = spawn(cliPath, args, {
+  let spawnError = null;
+  const child = spawn(cliCommand.command, commandArgs, {
     env,
     windowsHide: true,
-    stdio: log ? 'pipe' : 'ignore',
+    stdio: cliLogger.needsPipe ? 'pipe' : 'ignore',
   });
-  if (log) {
+  if (cliLogger.needsPipe) {
     child.stdout.on('data', (chunk) => {
       const text = chunk.toString().trim();
       if (text) {
-        log('hf-cli-out', text);
+        cliLogger.emit('hf-cli-out', text);
       }
     });
     child.stderr.on('data', (chunk) => {
       const text = chunk.toString().trim();
       if (text) {
-        log('hf-cli-err', text);
+        cliLogger.emit('hf-cli-err', text);
       }
     });
   }
@@ -291,6 +369,11 @@ async function measureHfDownloadSpeedWithCli(options, log) {
   const exitPromise = new Promise((resolve) => {
     child.on('exit', (code, signal) => {
       resolve({ code, signal });
+    });
+    child.on('error', (err) => {
+      spawnError = err;
+      cliLogger.emit('hf-spawn-error', err && err.message ? err.message : String(err));
+      resolve({ code: null, signal: null });
     });
   });
 
@@ -314,6 +397,10 @@ async function measureHfDownloadSpeedWithCli(options, log) {
   if (signal && onAbort) {
     signal.removeEventListener('abort', onAbort);
   }
+  cliLogger.emit(
+    'hf-exit',
+    `code=${exitResult.code ?? 'null'} signal=${exitResult.signal ?? 'null'} timedOut=${timedOut}`,
+  );
 
   const durationNs = process.hrtime.bigint() - startNs;
   const actualMs = Number(durationNs) / 1e6;
@@ -334,6 +421,14 @@ async function measureHfDownloadSpeedWithCli(options, log) {
 
   const mbps = actualMs > 0 ? bytes / (1024 * 1024) / (actualMs / 1000) : null;
 
+  cliLogger.close();
+
+  const errors =
+    exitResult.code && !timedOut ? [`hf cli exited with code ${exitResult.code}`] : [];
+  if (spawnError) {
+    errors.push(`hf spawn failed: ${spawnError.message || spawnError}`);
+  }
+
   return {
     ok: exitResult.code === 0 || timedOut,
     aborted: timedOut,
@@ -350,7 +445,7 @@ async function measureHfDownloadSpeedWithCli(options, log) {
     filesFinished: null,
     filesSkipped: null,
     filesFailed: null,
-    errors: exitResult.code && !timedOut ? [`hf cli exited with code ${exitResult.code}`] : [],
+    errors,
   };
 }
 
@@ -372,9 +467,9 @@ async function measureHfDownloadSpeed(options = {}) {
         })
     : null;
 
-  const cliPath = resolveHfCliPath(options);
+  const cliCommand = resolveHfCliCommand(options);
   if (options.useHfCli !== false) {
-    if (!cliPath) {
+    if (!cliCommand) {
       if (networkPromise) {
         await networkPromise;
       }

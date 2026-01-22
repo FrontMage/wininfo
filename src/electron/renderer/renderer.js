@@ -254,6 +254,7 @@ startBtn.addEventListener('click', async () => {
     hfDurationMs: toNumber(hfDurationInput, 120) * 1000,
     hfConcurrency: toNumber(hfConcurrencyInput, 16),
     hfUseCli: true,
+    hfCliMode: 'python',
     hfCleanup: true,
     hfNetworkSample: true,
     hfLog: true,

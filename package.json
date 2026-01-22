@@ -1,0 +1,41 @@
+{
+  "name": "wininfo",
+  "version": "1.0.0",
+  "description": "Windows system info and benchmark toolkit",
+  "main": "src/electron/main.js",
+  "scripts": {
+    "collect": "node src/cli.js",
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "dependencies": {
+    "@huggingface/hub": "^2.7.2"
+  },
+  "devDependencies": {
+    "electron": "^29.4.6",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.crowdcomputed.wininfo",
+    "productName": "WinInfo",
+    "asar": true,
+    "extraResources": [
+      {
+        "from": "bin",
+        "to": "bin"
+      }
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "portable"
+    }
+  },
+  "keywords": [],
+  "author": "FrontMage",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}

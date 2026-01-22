@@ -54,6 +54,7 @@ ipcMain.handle('run-tests', async (event, options = {}) => {
   };
 
   const logSteps = options.logSteps !== false;
+  const hfLogFile = options.hfLogFile || path.join(app.getPath('userData'), 'hf-cli.log');
   const abortController = new AbortController();
   currentRun = { running: true, abortController };
 
@@ -63,6 +64,7 @@ ipcMain.handle('run-tests', async (event, options = {}) => {
       ...options,
       onLog: log,
       logSteps,
+      hfLogFile,
       signal: abortController.signal,
     });
     if (result && result.aborted) {

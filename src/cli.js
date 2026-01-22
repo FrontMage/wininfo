@@ -60,6 +60,7 @@ function printHelp() {
   console.log('  --hfNetworkSample <bool>   Sample network throughput (default true on Windows)');
   console.log('  --hfUseCli <bool>          Prefer bundled HF CLI when available');
   console.log('  --hfCliPath <path>         Override HF CLI path');
+  console.log('  --hfCliMode <mode>         HF CLI mode: exe|python');
   console.log('  --hfCleanup <bool>         Remove download dir after test (default true)');
   console.log('  --logSteps                 Log progress for each step');
   console.log('  --skipDisk                 Skip disk read test');
@@ -100,6 +101,7 @@ async function main() {
     hfNetworkSample: parseBoolean(args.hfNetworkSample),
     hfUseCli: parseBoolean(args.hfUseCli),
     hfCliPath: args.hfCliPath,
+    hfCliMode: args.hfCliMode,
     hfCleanup: parseBoolean(args.hfCleanup),
     logSteps: parseBoolean(args.logSteps),
     skipDisk: parseBoolean(args.skipDisk),
