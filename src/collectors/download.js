@@ -169,29 +169,97 @@ function resolveHfCliCommand(options = {}) {
   const bundledPython = process.platform === 'win32'
     ? resolveResourcePath('bin', 'cc-hf-env', 'Scripts', 'python.exe')
     : null;
+  const ensurePortableVenv = (pythonPath) => {
+    if (!pythonPath || process.platform !== 'win32') {
+      return false;
+    }
+    const scriptsDir = path.dirname(pythonPath);
+    const venvRoot = path.dirname(scriptsDir);
+    const cfgPath = path.join(venvRoot, 'pyvenv.cfg');
+    if (!fs.existsSync(cfgPath)) {
+      return false;
+    }
+    let content;
+    try {
+      content = fs.readFileSync(cfgPath, 'utf8');
+    } catch (err) {
+      return false;
+    }
+    const lines = content.split(/\r?\n/);
+  const map = {};
+  for (const line of lines) {
+      const idx = line.indexOf('=');
+      if (idx === -1) {
+        continue;
+      }
+      const key = line.slice(0, idx).trim().toLowerCase();
+      const value = line.slice(idx + 1).trim();
+      if (key) {
+        map[key] = value;
+      }
+    }
+    const home = map.home;
+    if (home && fs.existsSync(home)) {
+      return false;
+    }
+    const newHome = scriptsDir;
+    const newExe = path.join(scriptsDir, 'python.exe');
+    const newCommand = `${newExe} -m venv ${venvRoot}`;
+    const updated = lines.map((line) => {
+      const idx = line.indexOf('=');
+      if (idx === -1) {
+        return line;
+      }
+      const key = line.slice(0, idx).trim().toLowerCase();
+      if (key === 'home') {
+        return `home = ${newHome}`;
+      }
+      if (key === 'executable') {
+        return `executable = ${newExe}`;
+      }
+      if (key === 'command') {
+        return `command = ${newCommand}`;
+      }
+      return line;
+    });
+    try {
+      fs.writeFileSync(cfgPath, updated.join(os.EOL), 'utf8');
+    } catch (err) {
+      // ignore
+    }
+    return true;
+  };
 
   if (options.hfCliMode === 'python' && bundledPython && fs.existsSync(bundledPython)) {
+    const patchedVenv = ensurePortableVenv(bundledPython);
     return {
       command: bundledPython,
       argsPrefix: ['-m', 'huggingface_hub.cli.hf'],
       source: 'bundled-python',
+      patchedVenv,
     };
   }
 
   const candidate = overridePath || envPath || bundledHf;
   if (candidate && fs.existsSync(candidate)) {
+    const patchedVenv = candidate.endsWith('python.exe')
+      ? ensurePortableVenv(candidate)
+      : false;
     return {
       command: candidate,
       argsPrefix: [],
       source: overridePath ? 'override' : envPath ? 'env' : 'bundled-hf',
+      patchedVenv,
     };
   }
 
   if (bundledPython && fs.existsSync(bundledPython)) {
+    const patchedVenv = ensurePortableVenv(bundledPython);
     return {
       command: bundledPython,
       argsPrefix: ['-m', 'huggingface_hub.cli.hf'],
       source: 'bundled-python-fallback',
+      patchedVenv,
     };
   }
 
@@ -332,6 +400,9 @@ async function measureHfDownloadSpeedWithCli(options, log) {
   const commandArgs = [...cliCommand.argsPrefix, ...args];
   cliLogger.emit('hf-cli', cliCommand.command);
   cliLogger.emit('hf-cli-source', cliCommand.source);
+  if (cliCommand.patchedVenv) {
+    cliLogger.emit('hf-venv-patched', 'true');
+  }
   cliLogger.emit('hf-cli-args', commandArgs.join(' '));
   if (cliLogger.logFilePath) {
     cliLogger.emit('hf-log-file', cliLogger.logFilePath);
