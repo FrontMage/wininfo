@@ -14,7 +14,6 @@ const diskBlockInput = document.getElementById('diskBlock');
 const diskRandomInput = document.getElementById('diskRandom');
 const diskEnabledInput = document.getElementById('diskEnabled');
 
-const cinebenchTimeoutInput = document.getElementById('cinebenchTimeout');
 const cinebenchMultiInput = document.getElementById('cinebenchMulti');
 const cinebenchSingleInput = document.getElementById('cinebenchSingle');
 
@@ -228,7 +227,7 @@ startBtn.addEventListener('click', async () => {
     skipCinebench: !cinebenchMultiInput.checked && !cinebenchSingleInput.checked,
     cinebenchMulti: cinebenchMultiInput.checked,
     cinebenchSingle: cinebenchSingleInput.checked,
-    cinebenchTimeoutMs: toNumber(cinebenchTimeoutInput, 30) * 60 * 1000,
+    cinebenchTimeoutMs: 30 * 60 * 1000,
   };
 
   appendLog('[ui] run requested');
