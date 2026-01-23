@@ -13,7 +13,7 @@
         <div>
           <p class="kicker">CrowdComputed</p>
           <h1>WinInfo Bench</h1>
-          <p class="subtitle">CPU, GPU, disk read, and HF download diagnostics in one run.</p>
+          <p class="subtitle">CPU, GPU, memory, disk read, and Cinebench diagnostics in one run.</p>
         </div>
         <div class="status-pill" id="status">Idle</div>
       </header>
@@ -59,26 +59,6 @@
                   <label class="check">
                     <input id="diskEnabled" type="checkbox" checked />
                     Enable disk test
-                  </label>
-                </div>
-
-                <div class="group">
-                  <h3>Download Speed (HF)</h3>
-                  <label>
-                    Endpoint
-                    <input id="hfEndpoint" type="text" value="https://hf-mirror.com" />
-                  </label>
-                  <label>
-                    Repo
-                    <input id="hfRepo" type="text" value="crowd-computed/models-z-image-qwen-combined-prod2" />
-                  </label>
-                  <label>
-                    Duration (sec)
-                    <input id="hfDuration" type="number" min="30" step="30" value="120" />
-                  </label>
-                  <label>
-                    Concurrency
-                    <input id="hfConcurrency" type="number" min="1" step="1" value="16" />
                   </label>
                 </div>
 

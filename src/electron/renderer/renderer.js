@@ -14,11 +14,6 @@ const diskBlockInput = document.getElementById('diskBlock');
 const diskRandomInput = document.getElementById('diskRandom');
 const diskEnabledInput = document.getElementById('diskEnabled');
 
-const hfEndpointInput = document.getElementById('hfEndpoint');
-const hfRepoInput = document.getElementById('hfRepo');
-const hfDurationInput = document.getElementById('hfDuration');
-const hfConcurrencyInput = document.getElementById('hfConcurrency');
-
 const cinebenchTimeoutInput = document.getElementById('cinebenchTimeout');
 const cinebenchMultiInput = document.getElementById('cinebenchMulti');
 const cinebenchSingleInput = document.getElementById('cinebenchSingle');
@@ -167,23 +162,6 @@ const renderResults = (data) => {
     );
   }
 
-  const download = data.download || {};
-  if (download.skipped) {
-    grid.appendChild(createCard('Download', [{ label: 'Status', value: 'Skipped' }]));
-  } else {
-    const network = download.networkStats?.interfaces || [];
-    const top = network.slice().sort((a, b) => (b.avgMbps || 0) - (a.avgMbps || 0))[0];
-    grid.appendChild(
-      createCard('Download', [
-        { label: 'MB/s', value: download.mbps ? download.mbps.toFixed(2) : '—' },
-        { label: 'Bytes', value: formatBytes(download.bytes) },
-        { label: 'Duration', value: download.durationMs ? `${Math.round(download.durationMs / 1000)} s` : '—' },
-        { label: 'Net avg', value: top ? `${top.avgMbps} Mbps` : '—' },
-        { label: 'Net peak', value: top ? `${top.peakMbps} Mbps` : '—' },
-      ]),
-    );
-  }
-
   const cinebench = data.cinebench || {};
   if (cinebench.status === 'missing') {
     grid.appendChild(createCard('Cinebench', [{ label: 'Status', value: 'Missing' }]));
@@ -247,18 +225,6 @@ startBtn.addEventListener('click', async () => {
     diskBlockSize: diskBlockInput.value.trim() || undefined,
     diskRandom: diskRandomInput.checked,
     skipDisk: !diskEnabledInput.checked,
-    hfEndpoint: hfEndpointInput.value.trim() || undefined,
-    hfRepo: hfRepoInput.value.trim() || undefined,
-    hfRepoType: 'dataset',
-    hfRevision: 'main',
-    hfDurationMs: toNumber(hfDurationInput, 120) * 1000,
-    hfConcurrency: toNumber(hfConcurrencyInput, 16),
-    hfUseCli: true,
-    hfCliMode: 'python',
-    hfCleanup: true,
-    hfNetworkSample: true,
-    hfLog: true,
-    skipDownload: false,
     skipCinebench: !cinebenchMultiInput.checked && !cinebenchSingleInput.checked,
     cinebenchMulti: cinebenchMultiInput.checked,
     cinebenchSingle: cinebenchSingleInput.checked,

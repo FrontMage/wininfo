@@ -8,9 +8,7 @@
     "start": "electron .",
     "dist": "electron-builder"
   },
-  "dependencies": {
-    "@huggingface/hub": "^2.7.2"
-  },
+  "dependencies": {},
   "devDependencies": {
     "electron": "^29.4.6",
     "electron-builder": "^24.13.3"
@@ -21,8 +19,12 @@
     "asar": true,
     "extraResources": [
       {
-        "from": "bin",
-        "to": "bin"
+        "from": "bin/diskspd.exe",
+        "to": "bin/diskspd.exe"
+      },
+      {
+        "from": "bin/cinebench",
+        "to": "bin/cinebench"
       }
     ],
     "directories": {

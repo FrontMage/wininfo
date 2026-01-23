@@ -2,12 +2,6 @@ const { getCpuInfo, getCinebenchInfo, runCinebenchTest } = require('./collectors
 const { getMemoryInfo } = require('./collectors/memory');
 const { getGpuInfo } = require('./collectors/gpu');
 const { getDiskReadSpeed } = require('./collectors/disk');
-const {
-  measureHfDownloadSpeed,
-  DEFAULT_HF_REPO,
-  DEFAULT_HF_REPO_TYPE,
-  DEFAULT_HF_REVISION,
-} = require('./collectors/download');
 
 async function collectAll(options = {}) {
   const logSink = typeof options.onLog === 'function' ? options.onLog : null;
@@ -24,17 +18,12 @@ async function collectAll(options = {}) {
       }
     : () => {};
   const drive = options.drive || 'C';
-  const hfRepo = options.hfRepo || DEFAULT_HF_REPO;
-  const hfRepoType = options.hfRepoType || DEFAULT_HF_REPO_TYPE;
-  const hfRevision = options.hfRevision || DEFAULT_HF_REVISION;
-
   const result = {
     cpu: null,
     cinebench: null,
     memory: null,
     gpu: null,
     diskRead: null,
-    download: null,
     aborted: false,
   };
 
@@ -90,38 +79,6 @@ async function collectAll(options = {}) {
     return result;
   }
 
-  let download = { skipped: true };
-  if (!options.skipDownload) {
-    logStep('download:start');
-    download = await measureHfDownloadSpeed({
-      repo: hfRepo,
-      repoType: hfRepoType,
-      revision: hfRevision,
-      endpoint: options.hfEndpoint,
-      token: options.hfToken,
-      durationMs: options.hfDurationMs,
-      concurrency: options.hfConcurrency,
-      minFileSizeBytes: options.hfMinFileSizeBytes,
-      downloadDir: options.hfDownloadDir,
-      logProgress: options.hfLog,
-      logIntervalMs: options.hfLogIntervalMs,
-      sampleNetwork: options.hfNetworkSample,
-      useHfCli: options.hfUseCli,
-      hfCliPath: options.hfCliPath,
-      hfCliMode: options.hfCliMode,
-      logCli: options.hfLogCli,
-      logFile: options.hfLogFile,
-      cleanup: options.hfCleanup,
-      signal,
-      logSink,
-    });
-    logStep('download:done');
-  }
-  result.download = download;
-  if (isAborted()) {
-    result.aborted = true;
-    return result;
-  }
 
   let cinebench = options.skipCinebench ? { status: 'skipped' } : cinebenchInfo;
   if (!options.skipCinebench) {

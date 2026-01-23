@@ -46,25 +46,8 @@ function printHelp() {
   console.log('  --diskBlockSize <size>    Disk block size (default 1M)');
   console.log('  --diskRandom              Use random reads');
   console.log('  --diskTargetDir <path>    Disk test directory (default <drive>:\\\\CrowdComputed)');
-  console.log('  --hfRepo <owner/name>      HF repo (default dataset)');
-  console.log('  --hfRepoType <type>        HF repo type: dataset|model|space');
-  console.log('  --hfRevision <rev>         HF revision (default main)');
-  console.log('  --hfEndpoint <endpoint>    HF endpoint or mirror');
-  console.log('  --hfToken <token>          HF access token (if needed)');
-  console.log('  --hfDurationMs <ms>        Download duration (default 30000)');
-  console.log('  --hfConcurrency <n>        Parallel downloads (default 8)');
-  console.log('  --hfMinFileSizeBytes <n>   Skip files smaller than this (default 1048576)');
-  console.log('  --hfDownloadDir <path>     Download files to this directory');
-  console.log('  --hfLog                    Enable download progress logging');
-  console.log('  --hfLogIntervalMs <ms>     Log interval (default 1000)');
-  console.log('  --hfNetworkSample <bool>   Sample network throughput (default true on Windows)');
-  console.log('  --hfUseCli <bool>          Prefer bundled HF CLI when available');
-  console.log('  --hfCliPath <path>         Override HF CLI path');
-  console.log('  --hfCliMode <mode>         HF CLI mode: exe|python');
-  console.log('  --hfCleanup <bool>         Remove download dir after test (default true)');
   console.log('  --logSteps                 Log progress for each step');
   console.log('  --skipDisk                 Skip disk read test');
-  console.log('  --skipDownload             Skip download test');
   console.log('  --skipCinebench            Skip Cinebench tests');
   console.log('  --cinebenchMulti <bool>    Run Cinebench multi-core (default true)');
   console.log('  --cinebenchSingle <bool>   Run Cinebench single-core (default true)');
@@ -85,27 +68,8 @@ async function main() {
     diskBlockSize: args.diskBlockSize,
     diskRandom: parseBoolean(args.diskRandom),
     diskTargetDir: args.diskTargetDir,
-    hfRepo: args.hfRepo,
-    hfRepoType: args.hfRepoType,
-    hfRevision: args.hfRevision,
-    hfEndpoint: args.hfEndpoint,
-    hfToken: args.hfToken,
-    hfDurationMs: args.hfDurationMs ? Number(args.hfDurationMs) : undefined,
-    hfConcurrency: args.hfConcurrency ? Number(args.hfConcurrency) : undefined,
-    hfMinFileSizeBytes: args.hfMinFileSizeBytes
-      ? Number(args.hfMinFileSizeBytes)
-      : undefined,
-    hfDownloadDir: args.hfDownloadDir,
-    hfLog: Boolean(args.hfLog),
-    hfLogIntervalMs: args.hfLogIntervalMs ? Number(args.hfLogIntervalMs) : undefined,
-    hfNetworkSample: parseBoolean(args.hfNetworkSample),
-    hfUseCli: parseBoolean(args.hfUseCli),
-    hfCliPath: args.hfCliPath,
-    hfCliMode: args.hfCliMode,
-    hfCleanup: parseBoolean(args.hfCleanup),
     logSteps: parseBoolean(args.logSteps),
     skipDisk: parseBoolean(args.skipDisk),
-    skipDownload: parseBoolean(args.skipDownload),
     skipCinebench: parseBoolean(args.skipCinebench),
     cinebenchMulti: parseBoolean(args.cinebenchMulti),
     cinebenchSingle: parseBoolean(args.cinebenchSingle),
